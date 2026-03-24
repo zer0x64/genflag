@@ -3,6 +3,12 @@ name = "genflag"
 version = "0.1.0"
 edition = "2024"
 authors = ["zer0x64"]
+license = "Apache-2.0 OR MIT"
+description = "A simple CTF flag generation tool"
+homepage = "https://github.com/zer0x64/genflag"
+repository = "https://github.com/zer0x64/genflag"
+readme = "README.md"
+keywords = ["ctf", "flag", "generation", "cli"]
 
 [dependencies]
 base64 = "0.22.1"
