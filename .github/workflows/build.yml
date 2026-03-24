@@ -1,0 +1,89 @@
+# CI workflow: builds the project for all target platforms.
+# Artifacts are uploaded and can be downloaded from the Actions tab.
+# This workflow also runs on pull requests to catch build regressions early.
+
+name: Build
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+env:
+  CARGO_TERM_COLOR: always
+  BINARY_NAME: genflag
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Linux: fully static binary via musl libc
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+            artifact_name: genflag-linux-x86_64
+
+          # Windows: MSVC toolchain
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            artifact_name: genflag-windows-x86_64
+
+          # macOS: Intel
+          - target: x86_64-apple-darwin
+            os: macos-latest
+            artifact_name: genflag-macos-x86_64
+
+          # macOS: Apple Silicon
+          - target: aarch64-apple-darwin
+            os: macos-latest
+            artifact_name: genflag-macos-aarch64
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      # musl-tools provides the musl-gcc cross-compiler on Ubuntu
+      - name: Install musl tools (Linux only)
+        if: matrix.target == 'x86_64-unknown-linux-musl'
+        run: sudo apt-get install -y musl-tools
+
+      - name: Cache Cargo registry and build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-${{ matrix.target }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ matrix.target }}-cargo-
+
+      - name: Build release binary
+        run: cargo build --release --target ${{ matrix.target }}
+
+      # Determine the binary path (Windows binaries have a .exe extension)
+      - name: Upload artifact (Unix)
+        if: runner.os != 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: target/${{ matrix.target }}/release/${{ env.BINARY_NAME }}
+          if-no-files-found: error
+
+      - name: Upload artifact (Windows)
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: target/${{ matrix.target }}/release/${{ env.BINARY_NAME }}.exe
+          if-no-files-found: error
