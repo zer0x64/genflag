@@ -1,0 +1,62 @@
+{
+  "name": "genflag",
+  "displayName": "genflag",
+  "description": "Simple flag generator for CTF purpose",
+  "version": "0.1.0",
+  "publisher": "genflag",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "genflag.generateFlag",
+        "title": "Generate Flag"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "genflag.generateFlag",
+          "when": "editorTextFocus",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "genflag",
+      "properties": {
+        "genflag.format": {
+          "type": "string",
+          "default": "FLAG-{{:x}}",
+          "description": "The format template for the generated flag. Placeholders: {:x} (lowercase hex), {:X} (uppercase hex), {:b64} (base64), {:b64-} (base64 without padding), {:b64url} (base64url), {:b64url-} (base64url without padding), {:a} (custom alphabet)."
+        },
+        "genflag.length": {
+          "type": "integer",
+          "default": 32,
+          "description": "The number of random bytes to generate."
+        },
+        "genflag.alphabet": {
+          "type": "string",
+          "default": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
+          "description": "The alphabet used for the {:a} placeholder."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.75.0",
+    "@types/node": "^16.x.x",
+    "typescript": "^5.0.0"
+  }
+}
