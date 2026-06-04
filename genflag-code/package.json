@@ -2,8 +2,13 @@
   "name": "genflag",
   "displayName": "genflag",
   "description": "Simple flag generator for CTF purpose",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zer0x64/genflag"
+  },
   "version": "0.1.0",
   "publisher": "genflag",
+  "icon": "icon.png",
   "engines": {
     "vscode": "^1.75.0"
   },
